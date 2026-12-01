@@ -411,12 +411,28 @@ struct totalizer_node {
 
 typedef struct totalizer_node totalizer_node;
 
+// The time limit of an engine also ends a SAT call in progress: connected to a solver, this
+// makes solve () return 0 (no answer) once the limit has passed.
+class Deadline : public CaDiCaL::Terminator {
+  public:
+    chrono::system_clock::time_point when = chrono::system_clock::time_point::max ();
+
+    void set (chrono::system_clock::time_point start, double seconds) {
+      when = start + chrono::duration_cast<chrono::system_clock::duration> (chrono::duration<double> (seconds));
+    }
+
+    bool passed () { return chrono::system_clock::now () >= when; }
+
+    bool terminate () override { return passed (); }
+};
+
 class SatSolver {
   public:
 
   
 
     CaDiCaL::Solver *solver;
+    Deadline deadline;   // of the engine that verifies with this solver
     vector<int> data_vars;
     vector<vector<int>> original_clauses;
     vector<int> original_clause_ids;
@@ -430,6 +446,7 @@ class SatSolver {
       bound = -1;
       ALK = false;
       solver = new CaDiCaL::Solver();
+      solver->connect_terminator (&deadline);
       this->cnf_extractor = cnf_extractor;
 
       int random_seed = 1;
@@ -442,6 +459,7 @@ class SatSolver {
       bound = -1;
       ALK = false;
       solver = new CaDiCaL::Solver();
+      solver->connect_terminator (&deadline);
 
       // solver->set("forcephase",1);
       // solver->set("phase",1);

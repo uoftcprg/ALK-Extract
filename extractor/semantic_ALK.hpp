@@ -218,11 +218,25 @@ private:
   // SAT side
   // ------------------------------------------------------------------------
 
+  // The time limit of the engine, and of the running stage, also ends a SAT call in progress:
+  // the call then returns without an answer, which rejects the candidate like a conflict limit.
+  struct Clock : CaDiCaL::Terminator {
+    Semantic_ALK *engine;
+    bool terminate () override {
+      double t = engine->stats->get_elapsed_time ();
+      return t > engine->timeout || t > engine->stage_end;
+    }
+  } clock;
+
   int solve (CaDiCaL::Solver &s, const vector<int> &assumptions, int limit = 0) {
     for (int a : assumptions) s.assume (a);
     s.limit ("conflicts", limit ? limit : conflict_limit);
+    clock.engine = this;
+    s.connect_terminator (&clock);
     n_sat_calls++;
-    return s.solve ();
+    int res = s.solve ();
+    s.disconnect_terminator ();
+    return res;
   }
 
   void add_clauses (CaDiCaL::Solver &s, const vector<int> &cids) {

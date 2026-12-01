@@ -19,6 +19,8 @@ bool SatSolver::random_testing_prefilter (int nSAT_simulations, int nUNSAT_simul
   // First find the bound and ALK orientation
   find_bound_by_simulation();
 
+  if (deadline.passed ()) return false;   // out of time: no answer, so not verified
+
   if (bound <= 0 || bound >= data_vars.size() || (bound == 1 && ALK) || (bound == data_vars.size() - 1 && !ALK)) {
     cout << "c Trivial constraint bound " << bound << " with n variables " << data_vars.size () << "ALK " << ALK << endl;
     return false;
@@ -33,6 +35,8 @@ bool SatSolver::random_testing_prefilter (int nSAT_simulations, int nUNSAT_simul
 bool SatSolver::verify_with_sat (bool match_tree, bool is_scnt) {
 
   find_bound_by_simulation();
+
+  if (deadline.passed ()) return false;   // out of time: no answer, so not verified
 
   if (bound <= 0 || bound >= data_vars.size() || (bound == 1 && ALK) || (bound == data_vars.size() - 1 && !ALK)) {
     cout << "c Trivial constraint bound " << bound << " with n variables " << data_vars.size () << "ALK " << ALK << endl;
@@ -61,6 +65,7 @@ bool SatSolver::verify_with_sat (bool match_tree, bool is_scnt) {
   // Now add the encoded clauses to a new solver
   CaDiCaL::Solver *new_solver;
   new_solver = new CaDiCaL::Solver();
+  new_solver->connect_terminator (&deadline);
 
 
   int var_max = 0;

@@ -98,6 +98,7 @@ class Encoded_ALK : public Extraction_engine {
 
         void init_solver () {
           sat_solver = new SatSolver(cnf_extractor->nvars, cnf_extractor);
+          sat_solver->deadline.set (stats->start_time, timeout);   // the limit also ends a verification
         }
 
         void cleanup_solver () {
@@ -570,6 +571,13 @@ class Encoded_ALK : public Extraction_engine {
               string verdict = cache_hit ? (validated ? "cache-ok" : "cache-fail") : "small";
               if (!validated && !cache_hit && (int) problem_variable_set.size() > min_data_vars) {
                 validated = verify_constraint ();
+                if (!validated && sat_solver->deadline.passed ()) {
+                  // the time limit ended this verification: the candidate is neither accepted nor rejected
+                  stats->set_end_time();
+                  reached_timeout = true;
+                  cleanup_solver ();
+                  break;
+                }
                 verdict = validated ? "ok" : verify_fail_reason (sat_solver, passed_testing);
               }
               log_candidate (var, verdict);
