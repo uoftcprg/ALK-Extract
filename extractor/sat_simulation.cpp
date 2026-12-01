@@ -140,7 +140,7 @@ void SatSolver::find_bound_by_simulation () {
   int expected_result = res;
   bound = 1;
 
-  while (bound <= data_vars.size()) {
+  while (bound <= data_vars.size() && !deadline.passed ()) {
     // Add data variables as assumptions
     for (int i = 0; i < bound; i++) 
       solver->assume(data_vars[i]);
