@@ -758,6 +758,7 @@ private:
   void compute_reach () {
     reach.assign (2 * nvars + 2, 0);
     for (int v = 1; v <= nvars; v++) {
+      if (out_of_time ()) break;   // the stage tries no seed any more
       if (val[v] || (occ[2 * v].empty () && occ[2 * v + 1].empty ())) continue;
       for (int sgn = 1; sgn >= -1; sgn -= 2) {
         backtrack (root);

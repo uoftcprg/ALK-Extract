@@ -496,6 +496,10 @@ class Encoded_ALK : public Extraction_engine {
 
             // find blocking set info for each variable
             get_var_blocking_set_info();
+            if (reached_timeout) {
+              stats->set_end_time();
+              return;
+            }
 
             // initial classifiaction of auxilairy and non-auxilairy/data variables
             if (data_vars_upto > 0)
@@ -864,6 +868,12 @@ class Encoded_ALK : public Extraction_engine {
       var_blocking_set_info.push_back (info0);
 
       for (int var = 1; var <= cnf_extractor->nvars; var++) {
+
+        // out of time before the first candidate: run () stops as well
+        if (stats->get_elapsed_time() > timeout) {
+          reached_timeout = true;
+          return;
+        }
 
         blocking_set_info info;
         info.pos_cnt = 0;
