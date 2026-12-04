@@ -758,6 +758,13 @@ class Encoded_ALK : public Extraction_engine {
           if (lit2 == lit) continue;
           if (seen_lits.find (lit2) != seen_lits.end()) continue;
 
+          // one literal can take hours (a constant in 100,000s of binary clauses): out of time
+          // before the next literal goes into the blocking clauses, run () stops after the pass
+          if (stats->get_elapsed_time() > timeout) {
+            reached_timeout = true;
+            return -1;
+          }
+
           for (auto partial_cls: blocking_clauses) {
             set<int> blocking_clause;
             blocking_clause = partial_cls;
